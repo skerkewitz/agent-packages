@@ -1,6 +1,6 @@
 name: sker-power
-version: 1.0.0
-description: Skills for collaborative change workflows and Java/Gosu documentation - brainstorm, explain-and-solve decisions, implement brainstorm decisions, and write Javadoc
+version: 1.1.0
+description: Skills for collaborative change workflows, Java/Gosu documentation, prose for people, and interactive codebase walkthroughs - brainstorm, explain-and-solve decisions, implement brainstorm decisions, write Javadoc, natural writing, walkthrough
 author: Stefan Kerkewitz
 license: MIT
 targets:
