@@ -17,6 +17,9 @@ description: >
   If "$walkthrough" is used with no topic, generate an overview walkthrough of the entire project.
 compatibility: Designed for Claude Code (or similar products). Requires a browser to open generated HTML files.
 allowed-tools: Bash Read Write Glob Grep Task
+context: fork
+model: sonnet
+effort: medium
 metadata:
   author: Alexander Opalic
   source: https://github.com/alexanderop/walkthrough
@@ -54,7 +57,7 @@ If the prompt is `$walkthrough` with no topic, generate an **overview walkthroug
 
 Frame the walkthrough as a **mental model for someone new**. Think: "What are the 5-12 key concepts, and how do they connect?"
 
-If the request is vague (and not a bare `$walkthrough`), ask one clarifying question. Otherwise proceed.
+If the request is vague (and not a bare `$walkthrough`), ask one clarifying question. Otherwise proceed. When running as a subagent that cannot ask the user, return the question as your result instead.
 
 ### Step 2: Explore the codebase with parallel subagents
 
