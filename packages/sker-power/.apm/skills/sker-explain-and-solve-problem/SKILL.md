@@ -1,6 +1,17 @@
 ---
 name: sker-explain-and-solve-problem
-description: Hands a decision back to the user properly — explains the problem in plain language, lays out real options tagged by what they cost (dirty quick fix / contained fix / structural change / change the requirement / defer), gives honest pros and cons including whether an upcoming roadmap step makes an option pointless, and closes with one recommendation and the reasoning behind it. Use this skill whenever you hit a fork you should not settle alone — a bug with several plausible fixes, a design choice whose consequences outlive the current task, a tempting workaround, a "patch it or do it properly" moment, a discrepancy between the code and the spec or reference implementation it came from — and whenever the user asks "what are my options", "how should we solve this", "quick fix or do it right", or "what do you suggest". Reach for it proactively, before quietly choosing an approach the user would have wanted a say in: choosing silently is the exact failure this skill exists to prevent.
+description: >-
+  Hands a decision back to the user properly — explains the problem in plain language, lays out
+  real options tagged by what they cost (dirty quick fix / contained fix / structural change /
+  change the requirement / defer), gives honest pros and cons including whether an upcoming
+  roadmap step makes an option pointless, and closes with one recommendation and the reasoning
+  behind it. Use this skill whenever you hit a fork you should not settle alone — a bug with
+  several plausible fixes, a design choice whose consequences outlive the current task, a tempting
+  workaround, a "patch it or do it properly" moment, a discrepancy between the code and the spec
+  or reference implementation it came from — and whenever the user asks "what are my options",
+  "how should we solve this", "quick fix or do it right", or "what do you suggest". Reach for it
+  proactively, before quietly choosing an approach the user would have wanted a say in: choosing
+  silently is the exact failure this skill exists to prevent.
 ---
 
 # Explain and Solve Problem — handing a fork back to the user

@@ -1,6 +1,15 @@
 ---
 name: sker-adr
-description: Architecture decision records whose IDs are made from the time and a hash of the title (ADR-<8 characters of Crockford Base32>), so records written on parallel branches never collide and sort by time. A table in docs/ADR.md keeps every record's status, docs/adr/<ID>-<slug>.md holds one record each, new_adr.py makes the ID, file and row, check_adr.py checks table, files and every citation. Use it when a project has such a docs/ADR.md, when the user has taken a decision worth recording, when a record has to be written, superseded, amended or cited (also when a reply, pull request or document mentions one: the first mention says what the record decides, not only its ID), when the user asks to set up decision records in a project or to move numbered ADRs to these IDs, or invokes /sker-adr.
+description: >-
+  Architecture decision records whose IDs are made from the time and a hash of the title (ADR-<8
+  characters of Crockford Base32>), so records written on parallel branches never collide and sort
+  by time. A table in docs/ADR.md keeps every record's status, docs/adr/<ID>-<slug>.md holds one
+  record each, new_adr.py makes the ID, file and row, check_adr.py checks table, files and every
+  citation. Use it when a project has such a docs/ADR.md, when the user has taken a decision worth
+  recording, when a record has to be written, superseded, amended or cited (also when a reply,
+  pull request or document mentions one: the first mention says what the record decides, not only
+  its ID), when the user asks to set up decision records in a project or to move numbered ADRs to
+  these IDs, or invokes /sker-adr.
 ---
 
 # Decision records with time-and-title IDs

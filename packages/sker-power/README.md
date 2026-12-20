@@ -20,6 +20,8 @@ The brainstorm/explain/implement trio works as a chain: `sker-brainstorm` → su
 ## Install
 
 ```bash
-apm install skerkewitz/agent-packages/packages/sker-power#sker-power/v1.1.0   # into a project
-apm install -g skerkewitz/agent-packages/packages/sker-power                  # user-level
+# into a project
+apm install skerkewitz/agent-packages/packages/sker-power#sker-power/v1.1.1 --target claude,copilot
+# user-level
+apm install -g skerkewitz/agent-packages/packages/sker-power --target claude,copilot
 ```

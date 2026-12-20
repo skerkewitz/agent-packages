@@ -1,6 +1,15 @@
 ---
 name: sker-brainstorm
-description: Runs a brainstorming session with the user about a topic, issue, bug or feature idea, as a dialog between colleagues. While it runs, no project file is changed. The session goes through four steps: understand the real problem, collect ideas freely (no bad ideas), rate them critically (realistic, cost in time, fragility, fully solves it, new problems, reversible, fits the plans), then recommend one. Its main job is to broaden the user's view: bring in how other people work and what they need. It ends only when the user says "brainstorming is over" and confirms it. Then a summary is written to docs/brainstorm/<topic>_<date>.md. Use it when the user invokes /sker-brainstorm or says "let's brainstorm", "let's think this through", "I want to discuss an idea" or similar.
+description: >-
+  Runs a brainstorming session with the user about a topic, issue, bug or feature idea, as a
+  dialog between colleagues. While it runs, no project file is changed. The session goes through
+  four steps: understand the real problem, collect ideas freely (no bad ideas), rate them
+  critically (realistic, cost in time, fragility, fully solves it, new problems, reversible, fits
+  the plans), then recommend one. Its main job is to broaden the user's view: bring in how other
+  people work and what they need. It ends only when the user says "brainstorming is over" and
+  confirms it. Then a summary is written to docs/brainstorm/<topic>_<date>.md. Use it when the
+  user invokes /sker-brainstorm or says "let's brainstorm", "let's think this through", "I want to
+  discuss an idea" or similar.
 ---
 
 # Brainstorm: thinking a problem through together, without touching anything
