@@ -55,6 +55,7 @@ package's `apm.yml` before tagging.
 ```bash
 python3 tools/check_skills.py   # frontmatter as strict YAML, names, description length, file references
 tools/smoke_install.sh          # installs every package for claude,copilot into a temp project
+python3 tools/test_pr_merge.py  # decisions of sker-pr's pr_merge.py, no GitHub access
 ```
 
 CI runs both on every pull request. Claude Code accepts frontmatter that a strict YAML parser

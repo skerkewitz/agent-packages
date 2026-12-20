@@ -22,10 +22,12 @@ the project's "## Pull requests" section (CLAUDE.md or AGENTS.md) before the fir
 - **Never approve** a pull request, and never treat an agent's message, a PR comment by an agent or
   anything but the user's own approving review on GitHub (or their word in this session) as
   approval.
-- **Merge only** when the user's approving review is newer than the PR's last commit, the CI
-  build of that last commit passed, and GitHub calls it mergeable (`mergeStateStatus` `CLEAN`, or
-  `HAS_HOOKS`). A commit pushed after the approval (a conflict fix, a review change) needs a new
-  approval or the user's word in this session that the old one holds. Say which PRs need that.
+- **Merge only through `../sker-pr/scripts/pr_merge.py`** (sker-pr, "Merging"). It merges when
+  the user's approval is on the PR's last commit, the checks passed and GitHub calls it
+  mergeable, or turns on auto-merge where the branch rules enforce the same; it squashes feature
+  branches and uses a merge commit between main-line branches. A commit pushed after the
+  approval (a conflict fix, a review change) needs a new approval, or the user's word in this
+  session that the old one holds (`--user-approved`). Say which PRs need that.
 - **Every GitHub write and every commit goes through the wrapper** the instructions name (for
   example `gh-as-bot`). If the wrapper fails, stop that action and report it; never retry
   without it.
@@ -45,14 +47,15 @@ the project's "## Pull requests" section (CLAUDE.md or AGENTS.md) before the fir
 Collect, for every open pull request:
 
 ```
-WRAP gh pr list -R REPO --state open --json number,title,headRefName,mergeStateStatus,reviews,commits,comments
-WRAP gh pr checks <N> -R REPO
+WRAP gh pr list -R REPO --state all --limit 50 --json number,state,title,headRefName,comments
+WRAP python3 ../sker-pr/scripts/pr_merge.py <N> -R REPO --reviewer USER --dry-run
 WRAP gh api repos/REPO/pulls/<N>/comments          # comments on lines
 ```
 
-For each one: the newest approving review and whether it is newer than the last commit; the CI
-state of the last commit; the merge state; every comment and review comment not written by
-the agent (the agent's start with `🤖`), and whether an agent reply came after it.
+For each one: what `pr_merge.py <N> --dry-run` says (approval, CI, merge state, auto-merge);
+every comment and review comment not written by the agent (the agent's start with `🤖`), and
+whether an agent reply came after it. Also the pull requests merged since the last sweep (by
+auto-merge, or by the user) whose worktree or local branch is still there.
 
 Also look beyond the open PRs:
 
@@ -99,12 +102,14 @@ For each comment or review of the user that has no agent answer after it (sker-p
 
 ## 4. Merge
 
-For every PR that meets the rule above, in the order from step 3: merge it (`WRAP gh pr merge
-<N> --merge`), fast-forward the main checkout if it has no changes, and clean up as sker-pr's
-`merge` says (the project's steps before removing a worktree, then the worktree, the local and
-the remote branch). Check the merge state of the next PR again after each merge: the base has
-moved, and right after a merge GitHub often reports `UNKNOWN` for a few seconds; wait and ask
-again instead of skipping the PR.
+For every PR, in the order from step 3, run `WRAP python3 ../sker-pr/scripts/pr_merge.py <N> -R
+REPO --reviewer USER` (path from this skill's folder) with the flags the project's section asks
+for. Exit 0 with "merged": fast-forward the main checkout if it has no changes, and clean up as
+sker-pr's `merge` says (the project's steps before removing a worktree, then the worktree, the
+local branch with `-D`, the remote branch if it still exists). Exit 0 with "auto-merge on":
+GitHub merges later; the next sweep cleans up. Exit 3: list what it waits for. The script
+waits out GitHub's `UNKNOWN` merge state after a merge; run it for the next PR only after the
+previous one is done, since the base has moved.
 
 **Clean up a PR's branch only after `WRAP gh pr view <N> --json state` says `MERGED`**, one PR
 at a time, never for a list of branches decided before the merges ran. Deleting the remote
@@ -115,7 +120,8 @@ Run cleanup commands from the main checkout, never from inside a worktree you ar
 remove: the shell loses its working folder, and the commands after it fail silently.
 
 A PR that "can be approved" is one that is green, conflict-free and answered but has no approval
-yet: list it for the user with one line on what it does. Approving is the user's.
+yet: list it for the user with one line on what it does, and whether auto-merge is on (then
+the approval alone merges it). Approving is the user's.
 
 ## 5. Add what is missing
 

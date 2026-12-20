@@ -3,7 +3,8 @@ name: sker-pr
 description: >-
   Every change to a repository goes through a pull request: its own branch and worktree from
   the integration branch, a pull request saying what changed, how it was verified and what
-  follows, answers to review comments, merge after the user's approval, cleanup, and releases.
+  follows, answers to review comments, merge after the user's approval (auto-merge where GitHub
+  enforces it), cleanup, and releases.
   Project rules come from a "## Pull requests" section in CLAUDE.md or AGENTS.md. Use it for
   every change in a repository that works this way: implementing or fixing something, opening
   or updating a pull request, review feedback, merging, releasing, or /sker-pr.
@@ -12,8 +13,9 @@ description: >-
 # sker-pr: every change through a pull request
 
 Every change gets its own branch and worktree, made from the latest integration branch, and
-reaches it only through a pull request. The user reviews and approves on GitHub; the agent
-merges after the approval and cleans up. The main checkout stays on the integration branch, so
+reaches it only through a pull request. The user reviews and approves on GitHub; the change is
+merged after the approval (by GitHub's auto-merge where the branch rules enforce the approval,
+otherwise by the agent), and the agent cleans up. The main checkout stays on the integration branch, so
 several sessions can work at once, each in its own worktree, and none sees half a change.
 
 ## The project's rules
@@ -32,9 +34,40 @@ over these defaults:
 | What follows | the documents changed and compatibility; the section adds the project's own topics |
 | Never public | the list under "Everything sent to GitHub is public"; the section adds the project's own |
 | Release | ask the user for the version; the section names the preparation steps and the tag format (default `v<version>`) |
+| Main line | the default branch, `main` and `develop`; the section may list others (`Main line: main, develop, release/*`) |
+| Auto-merge | wherever `pr_merge.py` finds it safe; the section may say `Auto-merge: off` |
 
 If a default does not fit, ask, and offer to write the answer into the section
 (`references/project-section.md` has a sketch).
+
+## Merging
+
+`scripts/pr_merge.py` in this skill's folder decides and merges, so the rules below need no
+reading of GitHub settings by the agent. Run it through the wrapper; it prints one line:
+
+```
+WRAP python3 <skill folder>/scripts/pr_merge.py <N> -R REPO --reviewer USER [FLAGS]
+```
+
+- **Method.** A feature branch is squashed into its base. Between two main-line branches (a
+  release from `develop` into `main`, a back-merge from `main` into `develop`) it is always a
+  merge commit, never a squash: a squash there gives the target a commit the source lacks, and
+  the next release conflicts.
+- **Auto-merge** is turned on only where GitHub enforces what this skill requires: the
+  repository allows it, and the base branch's rules require an approving review, approval of
+  the last push (or dismiss stale approvals), and, if the repository has CI, the CI checks.
+  Anything the script cannot confirm means no auto-merge.
+- **Otherwise** it merges only when the user's approval is on the head commit, every check
+  passed and GitHub reports it mergeable, and says what is missing if not.
+- **Flags.** `--no-auto` for `Auto-merge: off`; `--mainline "<list>"` for a section's main-line
+  list; `--user-approved` only when the user approved this pull request in the session, after
+  its last commit; `--dry-run` to see what it would do.
+- **Exit code.** 0: merged, or auto-merge is on. 3: waiting, the line says for what. 1: error,
+  nothing changed.
+
+A squashed branch never looks merged to git. Decide that a branch is merged only by
+`WRAP gh pr view <N> -R REPO --json state` saying `MERGED`, then delete it with `git branch -D`.
+Don't stack pull requests: after the lower one is squashed, the upper one conflicts with it.
 
 Names used below:
 
@@ -57,7 +90,8 @@ Give texts as files, never on standard input: `git commit -F <file>`, `--body-fi
 wrapper may read standard input itself, and a file can be leak-checked first. Write them outside
 the repository: the session's scratchpad if the client has one, else a folder from `mktemp -d`.
 
-The agent never approves a pull request, and merges only after the user's approval.
+The agent never approves a pull request, and merges only after the user's approval (see
+"Merging").
 
 ## Everything sent to GitHub is public
 
@@ -136,6 +170,8 @@ fold a second change into the branch.
 6. If the repository has CI, wait for it in the background: `WRAP gh pr checks <N> -R REPO
    --watch`. On failure, `WRAP gh run view <id> -R REPO --log-failed` shows why; fix it as a
    change to the open pull request.
+7. Run `pr_merge.py` (see "Merging") and pass its line on to the user. With auto-merge on,
+   GitHub merges once the user approves; the cleanup then follows in `status` or a sweep.
 
 ### Template
 
@@ -180,7 +216,8 @@ Verified: what was run again and what came out.
 Post it after the leak check with `WRAP gh pr comment <N> -R REPO --body-file <file>`. A merge of
 `BASE` without conflicts needs one line ("Merged develop at <hash>; build passed"). If the fix
 changes what the description says, update it too (`WRAP gh pr edit <N> -R REPO --body-file
-<file>`) and say so in the comment.
+<file>`) and say so in the comment. With auto-merge on, the push needs the user's new approval
+before GitHub merges; the comment says so.
 
 ## feedback
 
@@ -207,23 +244,13 @@ changes what the description says, update it too (`WRAP gh pr edit <N> -R REPO -
 
 ## merge
 
-1. Check the approval: an approving review by `USER`, or the user's word in the session.
-   `WRAP gh pr view <N> -R REPO --json reviews,commits` shows reviews and commit times. Commits
-   pushed after the approving review need the user's word that it still holds, or a new review.
-   Without an approval, stop.
-2. Check it can be merged: `WRAP gh pr view <N> -R REPO --json mergeStateStatus` says `CLEAN`,
-   and with CI, `WRAP gh pr checks <N> -R REPO` shows the build passed. If the branch conflicts
-   with a moved `BASE`, merge `origin/BASE` into it in `WT`, resolve, verify, push, and tell the
-   user what the resolution did before merging.
-3. Merge with a merge commit and keep the branch for now (`--delete-branch` would try to switch
-   the checkout it runs in). Squash and rebase merges drop the verified single steps and make
-   `BASE` and `RELEASE` diverge.
-
-   ```
-   WRAP gh pr merge <N> -R REPO --merge
-   ```
-
-4. Fast-forward the main checkout only if it has no changes to tracked files (another session
+1. Run `pr_merge.py` (see "Merging"). It checks the approval, the checks and the merge state,
+   and merges with the right method or turns on auto-merge. Exit 3: tell the user what it waits
+   for and stop. Conflicts with a moved `BASE`: merge `origin/BASE` into the branch in `WT`,
+   resolve, verify, push, tell the user what the resolution did, and run it again; the push
+   needs a new approval.
+2. Only when the pull request's state is `MERGED` (right away, or later after auto-merge), go on.
+3. Fast-forward the main checkout only if it has no changes to tracked files (another session
    may be working there); otherwise tell the user it is behind:
 
    ```
@@ -231,19 +258,23 @@ changes what the description says, update it too (`WRAP gh pr edit <N> -R REPO -
    [ -z "$(git -C MAIN status --porcelain --untracked-files=no)" ] && git -C MAIN merge --ff-only origin/BASE
    ```
 
-5. Clean up: the project's steps before removing a worktree, then the worktree and the branch.
-   If `git worktree remove` refuses because of changes, stop and ask.
+4. Clean up: the project's steps before removing a worktree, then the worktree and the branch
+   (`-D`: a squashed branch never looks merged to git). If `git worktree remove` refuses
+   because of changes, stop and ask. The remote branch may be gone already, when the repository
+   deletes head branches on merge.
 
    ```
    git -C MAIN worktree remove WT
-   git -C MAIN branch -d <branch>
+   git -C MAIN branch -D <branch>
    WRAP git -C MAIN push origin --delete <branch>
    ```
 
 ## status
 
-Run `WRAP gh pr list -R REPO --state open`, `git -C MAIN worktree list` and
-`git -C MAIN branch -a --no-merged origin/BASE`. For each open pull request, say whether it
-waits for the user (review), for the agent (feedback, failed build, conflicts) or is approved
-and ready. Name worktrees whose branch is merged or gone; remove them only if they are in the
-worktree folder and clean, and ask about the others, which may belong to another session.
+Run `WRAP gh pr list -R REPO --state all --limit 50 --json number,state,headRefName,autoMergeRequest`
+and `git -C MAIN worktree list`. For each open pull request, say whether it waits for the user
+(review), for the agent (feedback, failed build, conflicts), has auto-merge on, or is approved
+and ready (`pr_merge.py <N> --dry-run` tells). Clean up after every pull request that is
+`MERGED` but still has a worktree or local branch, as `merge` steps 3 and 4 do; remove a
+worktree only if it is in the worktree folder and clean, and ask about the others, which may
+belong to another session.

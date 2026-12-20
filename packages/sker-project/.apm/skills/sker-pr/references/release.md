@@ -18,9 +18,12 @@ without one, the tag alone. `MAIN`, `WT`, `REPO`, `WRAP`, `BASE`, `RELEASE` and 
    ```
 
    The description lists the pull requests in the release, one line each, and what the
-   project's users notice. After the approval: `WRAP gh pr merge <N> -R REPO --merge`. Never
-   pass `--delete-branch` here: `BASE` stays.
-4. Tag the merge commit (on `RELEASE`, or on `BASE` without a release branch) and push the tag:
+   project's users notice. Then run `pr_merge.py` as for any pull request: between two
+   main-line branches it uses a merge commit, never a squash, and turns on auto-merge where
+   that is safe. It refuses when the merge would delete `BASE` ("Automatically delete head
+   branches" on and `BASE` without deletion protection); tell the user to protect `BASE`.
+4. Once the release pull request is `MERGED` (`WRAP gh pr view <N> -R REPO --json state`),
+   tag the merge commit (on `RELEASE`, or on `BASE` without a release branch) and push the tag:
 
    ```
    git -C MAIN fetch origin

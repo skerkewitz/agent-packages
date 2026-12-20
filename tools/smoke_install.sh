@@ -21,7 +21,7 @@ for skill in "$root"/packages/*/.apm/skills/*/; do
     if [ ! -f "$dir/$name/SKILL.md" ]; then
       echo "missing: $dir/$name/SKILL.md"
       fail=1
-    elif ! diff -rq "$skill" "$dir/$name" >/dev/null; then
+    elif ! diff -rq -x __pycache__ "$skill" "$dir/$name" >/dev/null; then
       echo "differs from source: $dir/$name"
       fail=1
     fi
