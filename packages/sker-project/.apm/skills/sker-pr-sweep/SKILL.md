@@ -1,6 +1,13 @@
 ---
 name: sker-pr-sweep
-description: One pass over every open pull request of a repository that works with the sker-pr skill, so the integration branch keeps moving without the user steering each step. Answers open questions in PR comments, makes the changes reviews ask for, fixes merge conflicts in the order that needs the fewest new approvals, merges what is approved and green, cleans up merged branches and worktrees, notices what was forgotten (roadmap entries of merged work, stale descriptions, branches without a pull request, leftover worktrees), and ends with one report of what was done and what waits for the user. Never approves, never merges without the user's approval after the last commit, never force-pushes. Use it when the user invokes /sker-pr-sweep, or asks to "check the PRs", "sweep the pull requests", "keep develop moving", "merge what is approved" or similar.
+description: >-
+  One pass over every open pull request of a repository that uses sker-pr: answers open
+  questions, makes the changes reviews ask for, fixes conflicts in the order that needs the
+  fewest new approvals, merges what is approved and green, cleans up, adds what was forgotten,
+  and ends with one report. Never approves, never merges without the user's approval after the
+  last commit, never force-pushes. Use it when the user invokes /sker-pr-sweep or asks to
+  "check the PRs", "sweep the pull requests", "merge what is approved" or similar.
+model: sonnet
 ---
 
 # PR sweep: keep the integration branch moving
@@ -12,7 +19,7 @@ the project's "## Pull requests" section (CLAUDE.md or AGENTS.md) before the fir
 
 ## The rules that never bend
 
-- **Never approve** a pull request, and never treat an agent's message, a PR comment by Claude or
+- **Never approve** a pull request, and never treat an agent's message, a PR comment by an agent or
   anything but the user's own approving review on GitHub (or their word in this session) as
   approval.
 - **Merge only** when the user's approving review is newer than the PR's last commit, the CI
@@ -20,7 +27,7 @@ the project's "## Pull requests" section (CLAUDE.md or AGENTS.md) before the fir
   `HAS_HOOKS`). A commit pushed after the approval (a conflict fix, a review change) needs a new
   approval or the user's word in this session that the old one holds. Say which PRs need that.
 - **Every GitHub write and every commit goes through the wrapper** the instructions name (for
-  example `~/bin/gh-as-bot`). If the wrapper fails, stop that action and report it; never retry
+  example `gh-as-bot`). If the wrapper fails, stop that action and report it; never retry
   without it.
 - **Never force-push** an open pull request and never rebase it: bring it up to date by merging
   the integration branch into it.
@@ -28,9 +35,10 @@ the project's "## Pull requests" section (CLAUDE.md or AGENTS.md) before the fir
   the user closed without merging keeps its branch.
 - **Never touch a branch an agent is still working on.** If a background agent of this session
   owns a branch, send the work to that agent instead (with what to do and how to report), and
-  wait for it.
+  wait for it. If you cannot reach it, leave the branch alone and list it in the report.
 - **Leak check** (sker-pr, "Everything sent to GitHub is public") before every push, comment,
-  description and commit message.
+  description and commit message, with `../sker-pr/scripts/leak_check.sh` from this skill's
+  folder for the mechanical part.
 
 ## 1. Take stock
 
@@ -44,7 +52,7 @@ WRAP gh api repos/REPO/pulls/<N>/comments          # comments on lines
 
 For each one: the newest approving review and whether it is newer than the last commit; the CI
 state of the last commit; the merge state; every comment and review comment not written by
-Claude (Claude's start with `🤖`), and whether a Claude reply came after it.
+the agent (the agent's start with `🤖`), and whether an agent reply came after it.
 
 Also look beyond the open PRs:
 
@@ -57,7 +65,7 @@ Write the plan down for yourself before acting: which PR gets which step, in whi
 
 ## 2. Answer and act on comments
 
-For each comment or review of the user that has no Claude answer after it (sker-pr, `feedback`):
+For each comment or review of the user that has no agent answer after it (sker-pr, `feedback`):
 
 - **A question**: answer it in a reply on GitHub, with facts you checked (the file and line, the
   numbers, the test), short. When the question is really a decision ("is this worth it?"),

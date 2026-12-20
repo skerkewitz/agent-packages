@@ -17,11 +17,16 @@ The brainstorm/explain/implement trio works as a chain: `sker-brainstorm` → su
 `sker-implement-idea`, which hands forks back through `sker-explain-and-solve-problem`.
 `sker-javadoc`, `sker-natural-writing` and `sker-walkthrough` stand on their own.
 
+In Claude Code, `sker-javadoc` and `sker-walkthrough` run as a subagent on Sonnet with medium effort
+(`context: fork`, `model`, `effort` in their frontmatter): both are self-contained jobs that need
+neither the conversation nor the session's model. The subagent cannot ask you anything, so a
+question comes back as its result. Copilot ignores these fields and uses the model you picked.
+
 ## Install
 
 ```bash
 # into a project
-apm install skerkewitz/agent-packages/packages/sker-power#sker-power/v1.1.1 --target claude,copilot
+apm install skerkewitz/agent-packages/packages/sker-power#sker-power/v1.2.0 --target claude,copilot
 # user-level
 apm install -g skerkewitz/agent-packages/packages/sker-power --target claude,copilot
 ```
