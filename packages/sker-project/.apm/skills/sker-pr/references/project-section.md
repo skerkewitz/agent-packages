@@ -15,4 +15,9 @@ The steps are the `sker-pr` skill. For this project:
 - What follows: the generated code (size), the style guide, the book pages that go stale.
 - Never public: the customer's data.
 - Release preparation: version by the rule in docs/roadmap.md, raised in build.gradle.kts.
+- Main line: main, develop, release/*
+- Auto-merge: off
 ```
+
+`Main line` is passed to `pr_merge.py` as `--mainline "main,develop,release/*"` (the default
+branch always counts), `Auto-merge: off` as `--no-auto`.
