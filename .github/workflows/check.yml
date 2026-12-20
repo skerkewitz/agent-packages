@@ -1,0 +1,20 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml apm-cli==0.35.0
+      - name: Skill frontmatter and file references
+        run: python3 tools/check_skills.py
+      - name: Install every package for Claude Code and Copilot
+        run: tools/smoke_install.sh

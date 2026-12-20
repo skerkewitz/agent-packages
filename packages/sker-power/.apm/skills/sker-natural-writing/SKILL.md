@@ -1,6 +1,15 @@
 ---
 name: sker-natural-writing
-description: Rules for writing text that people read so it sounds like a careful human wrote it, not a language model. Lists the patterns that give machine-written prose away (inflated significance, stock vocabulary, "not X but Y", lists of three, chatbot phrases, bold-everything formatting, hedging) and what to write instead, with a check to run on a draft before handing it over. Use it whenever you write or revise prose for people, in any language: documentation, README and book pages, ADRs, commit messages, pull request descriptions, issue and review comments, emails, reports, release notes. Also use it when the user asks to make a text sound more natural or less like AI, or to check a text for signs of AI writing. Not for code or code comments that only state facts.
+description: >-
+  Rules for writing text that people read so it sounds like a careful human wrote it, not a
+  language model. Lists the patterns that give machine-written prose away (inflated significance,
+  stock vocabulary, "not X but Y", lists of three, chatbot phrases, bold-everything formatting,
+  hedging) and what to write instead, with a check to run on a draft before handing it over. Use
+  it whenever you write or revise prose for people, in any language: documentation, README and
+  book pages, ADRs, commit messages, pull request descriptions, issue and review comments, emails,
+  reports, release notes. Also use it when the user asks to make a text sound more natural or less
+  like AI, or to check a text for signs of AI writing. Not for code or code comments that only
+  state facts.
 ---
 
 # Natural writing
