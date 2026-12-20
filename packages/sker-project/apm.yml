@@ -1,6 +1,6 @@
 name: sker-project
-version: 1.3.0
-description: How a project is run - decision records with time-and-title IDs (sker-adr), every change through a pull request (sker-pr); installed per project, not globally
+version: 1.4.0
+description: How a project is run - decision records with time-and-title IDs (sker-adr), every change through a pull request (sker-pr), one pass over all open pull requests (sker-pr-sweep); installed per project, not globally
 author: Stefan Kerkewitz
 license: MIT
 targets:

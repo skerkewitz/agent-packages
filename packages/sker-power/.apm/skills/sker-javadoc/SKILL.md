@@ -2,6 +2,9 @@
 name: sker-javadoc
 description: 'Create or improve English Javadoc for a Java/Gosu package, one Java/Gosu file, or a list of Java/Gosu files. Document every method regardless of visibility, constructors, types, and instance fields; explain behavior, preconditions, postconditions, nullability, and useful examples.'
 argument-hint: 'Package name, Java/Gosu file, or list of Java/Gosu files'
+context: fork
+model: sonnet
+effort: medium
 ---
 
 # Javadoc for Java and Gosu Source
@@ -9,6 +12,8 @@ argument-hint: 'Package name, Java/Gosu file, or list of Java/Gosu files'
 ## Scope
 
 Accept a Java or Gosu package name, one source file, or a list of source files. Supported files are Java (`.java`) and Gosu (`.gs`, `.gsx`). Resolve a package against the current project's declared source roots and include files in that package; include subpackages only when requested. If the package exists in multiple source roots (for example, production and test roots), or the intended files cannot otherwise be identified, ask which root or files to use. Do not silently substitute tests, neighboring packages, or another language's files. Do not edit generated code unless the user explicitly includes it. Follow the repository's applicable instructions and existing documentation conventions.
+
+This skill may run as a subagent that cannot ask the user and does not see the conversation. Where it says to ask, stop and return the question as your result instead of guessing.
 
 ## Workflow
 

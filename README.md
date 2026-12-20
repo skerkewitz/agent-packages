@@ -11,7 +11,7 @@ The repo root is **not** a package (no `apm.yml` here).
 | Package | Description |
 |---|---|
 | [`sker-power`](packages/sker-power) | How the agent works with you in any project: brainstorm a change, hand decisions back with costed options, implement a brainstorm decision, write Javadoc, write prose that reads as human, build interactive codebase walkthroughs |
-| [`sker-project`](packages/sker-project) | How a project is run, installed per project: decision records with IDs that do not collide across branches, every change through a pull request |
+| [`sker-project`](packages/sker-project) | How a project is run, installed per project: decision records with IDs that do not collide across branches, every change through a pull request, a sweep over all open pull requests |
 
 ## Install
 
