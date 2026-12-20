@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml apm-cli==0.35.0
+      - run: pip install pyyaml apm-cli==1.0.0
       - name: Skill frontmatter and file references
         run: python3 tools/check_skills.py
       - name: pr_merge.py decisions
