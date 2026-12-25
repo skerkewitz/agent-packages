@@ -148,6 +148,10 @@ def replacements(records):
     return by
 
 
+def place(path, text, match):
+    return f"{path}:{text.count(chr(10), 0, match.start()) + 1}"
+
+
 def check(record_dir, skips, in_git):
     records, problems = read_records(record_dir)
     notes = []
@@ -180,23 +184,19 @@ def check(record_dir, skips, in_git):
         if text is None:
             continue
         in_records = path.startswith(record_dir + "/")
-
-        def at(m):
-            return f"{path}:{text.count(chr(10), 0, m.start()) + 1}"
-
         for m in LINK.finditer(text) if path.endswith(".md") else ():
             target = records.get(m.group(2))
             here = posixpath.dirname(path)
             if target and posixpath.normpath(posixpath.join(here, m.group(1))) != target.path:
-                problems.append(f"{at(m)}: links to {m.group(1)}, but the record is at {posixpath.relpath(target.path, here or '.')}")
+                problems.append(f"{place(path, text, m)}: links to {m.group(1)}, but the record is at {posixpath.relpath(target.path, here or '.')}")
         for m in CITED.finditer(text):
             if OTHER_PROJECT.search(text[max(0, m.start() - 40):m.start()]):
                 continue
             cited = records.get(m.group(1))
             if cited is None:
-                problems.append(f"{at(m)}: cites ADR-{m.group(1)}, which does not exist")
+                problems.append(f"{place(path, text, m)}: cites ADR-{m.group(1)}, which does not exist")
             elif cited.old and not in_records:
-                notes.append(f"{at(m)}: cites ADR-{cited.id}, superseded by {', '.join('ADR-' + n for n in by.get(cited.id, [])) or 'no record'}")
+                notes.append(f"{place(path, text, m)}: cites ADR-{cited.id}, superseded by {', '.join('ADR-' + n for n in by.get(cited.id, [])) or 'no record'}")
 
     return problems, notes, records
 

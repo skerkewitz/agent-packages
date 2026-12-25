@@ -13,7 +13,7 @@ for how the agent works with you in any project are in [`sker-power`](../sker-po
 ## Install
 
 ```bash
-apm install skerkewitz/agent-packages/packages/sker-project#sker-project/v2.0.0 --target claude,copilot
+apm install skerkewitz/agent-packages/packages/sker-project#sker-project/v2.0.1 --target claude,copilot
 ```
 
 ## From 1.x to 2.0
