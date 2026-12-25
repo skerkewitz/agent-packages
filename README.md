@@ -56,9 +56,10 @@ package's `apm.yml` before tagging.
 python3 tools/check_skills.py   # frontmatter as strict YAML, names, description length, file references
 tools/smoke_install.sh          # installs every package for claude,copilot into a temp project
 python3 tools/test_pr_merge.py  # decisions of sker-pr's pr_merge.py, no GitHub access
+python3 tools/test_adr.py       # sker-adr's new_adr.py and check_adr.py, in temporary repositories
 ```
 
-CI runs both on every pull request. Claude Code accepts frontmatter that a strict YAML parser
+CI runs all of them on every pull request. Claude Code accepts frontmatter that a strict YAML parser
 rejects (an unquoted `: ` inside `description:`), Copilot does not; write long descriptions as a
 folded block (`description: >-`). `apm compile --validate` does not help here: it checks only
 instructions and agents and fails on a package that has neither.

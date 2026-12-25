@@ -133,8 +133,8 @@ that is still open for the same topic.
   (docs/roadmap.md or what the project uses) is marked as built, the way the project records it
   (for example "(built <date>)" in the item, or moved to the history if the project's rule says
   so). Items the user dropped are removed with the reason.
-- **Decision records**: a merged PR that took a decision without a record, or a record whose
-  status in the table should change (superseded, amended).
+- **Decision records**: a merged PR that took a decision without a record, or a record that
+  a newer one contradicts and that was not replaced (`sker-adr`, "Replacing a record").
 - **Descriptions and comments** that no longer match the PR's state.
 - **Promises in reports**: open points an earlier report said would be handled ("I'll resolve
   the conflict after #58 merges"): handle them or list them.
